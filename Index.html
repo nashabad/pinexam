@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            text-align: center; 
+            margin-top: 50px; 
+            background: #e9ecef; 
+        }
+        .box { 
+            background: white; 
+            padding: 30px; 
+            margin: auto; 
+            width: 320px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            position: relative;
+        }
+        #running-clock { 
+            font-size: 1.5em; 
+            font-weight: bold; 
+            color: #555; 
+            margin-bottom: 20px; 
+            display: block; 
+        }
+        .pass { 
+            font-size: 54px; 
+            font-weight: bold; 
+            color: #d32f2f; 
+            letter-spacing: 5px; 
+            margin: 10px 0; 
+        }
+        .info-expired { 
+            color: #ff9800; 
+            font-weight: bold; 
+            font-size: 0.9em; 
+            background: #fff3e0; 
+            padding: 10px; 
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .btn-refresh { 
+            margin-top: 25px; 
+            padding: 12px 25px; 
+            font-size: 16px; 
+            color: white; 
+            background-color: #007bff; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            display: inline-block;
+            text-decoration: none;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .btn-refresh:hover {
+            background-color: #0056b3;
+        }
+        .copyright {
+            margin-top: 20px;
+            font-size: 11px;
+            color: #888;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <!-- Jam Real-time -->
+    <div id="running-clock">00:00:00 WIB</div>
+
+    <h2 style="font-size: 1.1em; color: #333; margin-bottom: 5px;">PIN AKTIF</h2>
+    
+    <!-- Tempat PIN akan muncul -->
+    <div class="pass" id="pin-display">------</div>
+    
+    <!-- Info kapan PIN berubah -->
+    <div class="info-expired" id="info-display">
+        Menghubungkan ke server...
+    </div>
+
+    <button onclick="loadPIN()" class="btn-refresh">🔄 Refresh PIN</button>
+
+    <!-- Baris Copyright -->
+    <div class="copyright">
+        &copy; <span id="current-year"></span> <b>IT Store & Pandita</b><br>
+        All Rights Reserved
+    </div>
+</div>
+
+<script>
+    function loadPIN() {
+        const pinElement = document.getElementById('pin-display');
+        pinElement.style.opacity = "0.5";
+        
+        google.script.run
+            .withSuccessHandler(function(data) {
+                pinElement.innerText = data.password;
+                pinElement.style.opacity = "1";
+                document.getElementById('info-display').innerText = "PIN akan berubah pada pukul: " + data.waktuBerubah + " WIB";
+            })
+            .generatePIN();
+    }
+
+    function updateClock() {
+        const now = new Date();
+        const options = { 
+            timeZone: 'Asia/Jakarta', 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit', 
+            hour12: false 
+        };
+        const formatter = new Intl.DateTimeFormat('id-ID', options);
+        document.getElementById('running-clock').textContent = formatter.format(now) + " WIB";
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    loadPIN();
+</script>
+
+</body>
+</html>

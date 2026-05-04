@@ -1,0 +1,7 @@
+{
+  "name": "pin-cbt-vercel",
+  "version": "1.0.0",
+  "dependencies": {
+    "crypto": "^1.0.1"
+  }
+}
